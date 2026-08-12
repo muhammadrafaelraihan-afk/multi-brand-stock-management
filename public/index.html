@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistem Manajemen Stok Multi-Brand</title>
+  
+  <!-- Google Fonts: Outfit for titles, Inter for UI text -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Core CSS -->
+  <link rel="stylesheet" href="css/style.css">
+  
+  <!-- Chart.js for beautiful graphs -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- html5-qrcode for Camera Barcode Scanning -->
+  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  
+  <!-- JsBarcode for Barcode Generation -->
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+  
+  <!-- PapaParse for CSV Import/Export -->
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+</head>
+<body class="dark-mode">
+
+  <!-- ---------------------------------------------------- -->
+  <!-- LOGIN PAGE -->
+  <!-- ---------------------------------------------------- -->
+  <div id="login-page" class="login-wrapper">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="app-logo">
+          <i class="fa-solid fa-boxes-stacked logo-icon"></i>
+        </div>
+        <h1>Multi-Brand Stock</h1>
+        <p>Sistem Manajemen Stok Profesional</p>
+      </div>
+      
+      <div id="login-alert" class="alert alert-danger hidden"></div>
+      
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-username"><i class="fa-solid fa-user"></i> Username atau Email</label>
+          <input type="text" id="login-username" placeholder="Masukkan username atau email" required autocomplete="username">
+        </div>
+        
+        <div class="form-group">
+          <label for="login-password"><i class="fa-solid fa-lock"></i> Password</label>
+          <div class="password-input-wrapper">
+            <input type="password" id="login-password" placeholder="Masukkan password" required autocomplete="current-password">
+            <button type="button" id="toggle-password-btn" class="toggle-pass-btn">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+        
+        <button type="submit" class="btn btn-primary btn-block" id="login-btn">
+          <span>Masuk</span> <i class="fa-solid fa-right-to-bracket"></i>
+        </button>
+      </form>
+      
+      <div class="login-footer">
+        <p>© 2026 Antigravity Stock Engine. All rights reserved.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ---------------------------------------------------- -->
+  <!-- APP CONTAINER -->
+  <!-- ---------------------------------------------------- -->
+  <div id="app-container" class="app-wrapper hidden">
+    
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <i class="fa-solid fa-boxes-stacked brand-icon"></i>
+        <div class="brand-text">
+          <h2>Stock Manager</h2>
+          <span id="user-role-badge">Super Admin</span>
+        </div>
+      </div>
+      
+      <div class="sidebar-profile">
+        <img id="sidebar-avatar" src="https://placehold.co/100x100?text=U" alt="Profile Avatar" class="profile-avatar">
+        <div class="profile-info">
+          <h3 id="sidebar-user-name">Super Admin</h3>
+          <p id="sidebar-user-email">superadmin@example.com</p>
+        </div>
+      </div>
+
+      <nav class="sidebar-menu">
+        <ul>
+          <li class="menu-header">Menu Utama</li>
+          <li>
+            <a href="#/dashboard" class="menu-link active" id="menu-dashboard">
+              <i class="fa-solid fa-chart-line"></i> <span>Dashboard</span>
+            </a>
+          </li>
+          
+          <!-- Master Data Section -->
+          <li class="menu-header" id="menu-header-master">Master Data</li>
+          <li id="menu-item-brands">
+            <a href="#/manajemen-brand" class="menu-link" id="menu-brands">
+              <i class="fa-solid fa-tags"></i> <span>Manajemen Brand</span>
+            </a>
+          </li>
+          <li id="menu-item-admins">
+            <a href="#/manajemen-admin" class="menu-link" id="menu-admins">
+              <i class="fa-solid fa-users-gear"></i> <span>Manajemen Admin</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/jenis-barang" class="menu-link" id="menu-jenis">
+              <i class="fa-solid fa-sitemap"></i> <span>Jenis Barang</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/barang" class="menu-link" id="menu-barang">
+              <i class="fa-solid fa-box"></i> <span>Artikel & Barang</span>
+            </a>
+          </li>
+
+          <!-- Stok Section -->
+          <li class="menu-header">Stok</li>
+          <li>
+            <a href="#/stok-area" class="menu-link" id="menu-stok-area">
+              <i class="fa-solid fa-shop"></i> <span>Stok Area</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/stok-gudang" class="menu-link" id="menu-stok-gudang">
+              <i class="fa-solid fa-warehouse"></i> <span>Stok Gudang</span>
+            </a>
+          </li>
+          
+          <li class="menu-header">Transaksi</li>
+          <li>
+            <a href="#/barang-masuk" class="menu-link" id="menu-masuk">
+              <i class="fa-solid fa-circle-down text-success"></i> <span>Barang Masuk</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/barang-keluar" class="menu-link" id="menu-keluar">
+              <i class="fa-solid fa-circle-up text-danger"></i> <span>Barang Keluar</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/mutasi" class="menu-link" id="menu-mutasi">
+              <i class="fa-solid fa-arrows-rotate text-info"></i> <span>Mutasi Barang</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/stock-opname" class="menu-link" id="menu-opname">
+              <i class="fa-solid fa-clipboard-check text-warning"></i> <span>Stock Opname</span>
+            </a>
+          </li>
+
+          <!-- Laporan Section -->
+          <li class="menu-header">Laporan</li>
+          <li>
+            <a href="#/riwayat" class="menu-link" id="menu-riwayat">
+              <i class="fa-solid fa-clock-rotate-left"></i> <span>Riwayat Transaksi</span>
+            </a>
+          </li>
+          <li>
+            <a href="#/laporan" class="menu-link" id="menu-laporan">
+              <i class="fa-solid fa-file-invoice-dollar"></i> <span>Laporan Stok</span>
+            </a>
+          </li>
+
+          <!-- Pengaturan -->
+          <li class="menu-header">Pengaturan</li>
+          <li>
+            <a href="#/profil" class="menu-link" id="menu-profil">
+              <i class="fa-solid fa-user-cog"></i> <span>Profil Akun</span>
+            </a>
+          </li>
+          <li>
+            <button class="menu-btn" id="logout-btn">
+              <i class="fa-solid fa-power-off text-danger"></i> <span>Keluar</span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- MAIN BODY -->
+    <div class="main-body">
+      <!-- HEADER/NAVBAR -->
+      <header class="header">
+        <div class="header-left">
+          <button id="toggle-sidebar" class="header-action-btn">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          
+          <!-- Brand Selector for Super Admin -->
+          <div class="brand-filter-wrapper hidden" id="header-brand-filter-container">
+            <label for="header-brand-select">Brand:</label>
+            <select id="header-brand-select" class="header-select">
+              <!-- Dynamically populated -->
+            </select>
+          </div>
+          <div class="active-brand-banner hidden" id="header-brand-banner">
+            <img src="" alt="Brand Logo" id="header-brand-logo">
+            <span id="header-brand-name">Lois</span>
+          </div>
+        </div>
+        
+        <div class="header-right">
+          <!-- Scan Barcode Button -->
+          <button class="btn btn-accent btn-scan" id="global-scan-btn">
+            <i class="fa-solid fa-barcode"></i> <span>[ 🔍 Scan Barcode ]</span>
+          </button>
+
+          <!-- User Info Dropdown -->
+          <div class="header-user">
+            <span id="header-user-name">Super Admin</span>
+            <div class="status-indicator online"></div>
+          </div>
+        </div>
+      </header>
+
+      <!-- VIEW VIEWPORT -->
+      <main class="content-viewport" id="viewport">
+        <!-- Dynamic Views Loaded Here -->
+      </main>
+    </div>
+  </div>
+
+  <!-- ---------------------------------------------------- -->
+  <!-- GLOBAL MODALS & DIALOGS -->
+  <!-- ---------------------------------------------------- -->
+
+  <!-- 1. CAMERA BARCODE SCANNER MODAL -->
+  <div id="scanner-modal" class="modal-overlay hidden">
+    <div class="modal-card modal-medium">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-camera"></i> Scan Barcode</h3>
+        <button class="modal-close" id="close-scanner-btn">&times;</button>
+      </div>
+      <div class="modal-body text-center">
+        <p>Arahkan barcode barang ke kamera Anda.</p>
+        <div class="scanner-container">
+          <div id="scanner-view"></div>
+        </div>
+        <div class="scanner-status" id="scanner-status">Mempersiapkan kamera...</div>
+        <div class="scanner-manual-input">
+          <label for="scanner-manual-barcode">Atau masukkan barcode manual (USB Scanner):</label>
+          <div class="input-group">
+            <input type="text" id="scanner-manual-barcode" placeholder="Scan/Ketik barcode..." autofocus>
+            <button class="btn btn-primary" id="scanner-manual-submit">Cari</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. SCANNED PRODUCT INFO / ROUTER MODAL -->
+  <div id="scanned-product-modal" class="modal-overlay hidden">
+    <div class="modal-card modal-medium">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-box-open"></i> Detail Barang Ditemukan</h3>
+        <button class="modal-close" onclick="closeModal('scanned-product-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="scanned-product-detail">
+          <div class="scanned-info-grid">
+            <div class="info-cell">
+              <strong>Nama Barang:</strong>
+              <span id="scan-prod-nama">-</span>
+            </div>
+            <div class="info-cell">
+              <strong>Brand:</strong>
+              <span id="scan-prod-brand">-</span>
+            </div>
+            <div class="info-cell">
+              <strong>Artikel:</strong>
+              <span id="scan-prod-artikel">-</span>
+            </div>
+            <div class="info-cell">
+              <strong>Kode Barang:</strong>
+              <span id="scan-prod-kode">-</span>
+            </div>
+            <div class="info-cell">
+              <strong>Jenis:</strong>
+              <span id="scan-prod-jenis">-</span>
+            </div>
+            <div class="info-cell">
+              <strong>Barcode:</strong>
+              <span id="scan-prod-barcode">-</span>
+            </div>
+            <div class="info-cell">
+              <strong>Stok Area:</strong>
+              <span id="scan-prod-stok-area" class="badge badge-info">0</span>
+            </div>
+            <div class="info-cell">
+              <strong>Stok Gudang:</strong>
+              <span id="scan-prod-stok-gudang" class="badge badge-info">0</span>
+            </div>
+          </div>
+        </div>
+        
+        <h4 class="mt-4 mb-2 text-center">Pilih Tindakan Transaksi:</h4>
+        <div class="scanned-actions-grid">
+          <button class="btn btn-success" id="scan-act-masuk">
+            <i class="fa-solid fa-circle-down"></i> Barang Masuk
+          </button>
+          <button class="btn btn-danger" id="scan-act-keluar">
+            <i class="fa-solid fa-circle-up"></i> Barang Keluar
+          </button>
+          <button class="btn btn-info" id="scan-act-mutasi">
+            <i class="fa-solid fa-arrows-rotate"></i> Mutasi Stok
+          </button>
+          <button class="btn btn-warning" id="scan-act-opname">
+            <i class="fa-solid fa-clipboard-check"></i> Stock Opname
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. BARCODE DISPLAY / PRINT MODAL -->
+  <div id="barcode-modal" class="modal-overlay hidden">
+    <div class="modal-card modal-small printable-modal">
+      <div class="modal-header no-print">
+        <h3><i class="fa-solid fa-barcode"></i> Label Barcode</h3>
+        <button class="modal-close" onclick="closeModal('barcode-modal')">&times;</button>
+      </div>
+      <div class="modal-body text-center">
+        <div id="barcode-print-area" class="barcode-label">
+          <h4 id="barcode-label-brand" class="label-brand">BRAND</h4>
+          <h3 id="barcode-label-name" class="label-name">Nama Barang</h3>
+          <div class="label-meta-grid">
+            <div><strong>Art:</strong> <span id="barcode-label-artikel">A001</span></div>
+            <div><strong>Kode:</strong> <span id="barcode-label-kode">L001</span></div>
+            <div><strong>Ukuran:</strong> <span id="barcode-label-ukuran">M</span></div>
+            <div><strong>Jenis:</strong> <span id="barcode-label-jenis">Konter</span></div>
+          </div>
+          <div class="svg-container">
+            <svg id="barcode-svg"></svg>
+          </div>
+        </div>
+        
+        <div class="modal-actions mt-4 no-print">
+          <button class="btn btn-primary" onclick="window.print()">
+            <i class="fa-solid fa-print"></i> Cetak Barcode
+          </button>
+          <button class="btn btn-secondary" id="download-barcode-btn">
+            <i class="fa-solid fa-download"></i> Unduh Gambar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. GLOBAL SUCCESS / ERROR TOAST -->
+  <div id="toast" class="toast hidden">
+    <i class="toast-icon fa-solid"></i>
+    <span id="toast-message">Notifikasi</span>
+  </div>
+
+  <!-- 5. CONFIRMATION DIALOG -->
+  <div id="confirm-modal" class="modal-overlay hidden">
+    <div class="modal-card modal-small">
+      <div class="modal-header">
+        <h3 id="confirm-title">Konfirmasi</h3>
+        <button class="modal-close" onclick="closeModal('confirm-modal')">&times;</button>
+      </div>
+      <div class="modal-body text-center">
+        <p id="confirm-message">Apakah Anda yakin ingin melakukan tindakan ini?</p>
+        <div class="modal-actions mt-4">
+          <button class="btn btn-secondary" onclick="closeModal('confirm-modal')">Batal</button>
+          <button class="btn btn-danger" id="confirm-submit-btn">Yakin</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Load client logic scripts -->
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>
